@@ -1,4 +1,4 @@
-# SVGA Preview
+# SVGA Animation Preview
 
 **English** | [简体中文](https://github.com/Jackylee1992/svga-url-hover-preview/blob/main/README.zh-CN.md)
 

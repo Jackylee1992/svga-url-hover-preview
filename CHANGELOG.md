@@ -2,7 +2,7 @@
 
 ## 0.2.1
 
-- Renamed display name to **SVGA Preview** (English) / **SVGA 动画预览** (Simplified Chinese) to reflect both online URL and local `.svga` file preview support (Marketplace extension ID remains `jackylee1992.svga-url-hover-preview` for seamless updates).
+- Renamed display name to **SVGA Animation Preview** (English) / **SVGA 动画预览** (Simplified Chinese) to reflect both online URL and local `.svga` file preview support (Marketplace extension ID remains `jackylee1992.svga-url-hover-preview` for seamless updates).
 - Updated extension icon to highlight `.svga` link hover preview.
 
 ## 0.2.0
