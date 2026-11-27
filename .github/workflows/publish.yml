@@ -1,0 +1,26 @@
+name: Publish
+
+# 手动触发，或推送 v* 标签时发布到 VS Code Marketplace。
+# 认证走 Marketplace Trusted Publishing（GitHub OIDC），仓库里不保存任何 token。
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # 为 9 个平台各打一个包（每个包只含对应平台的 @napi-rs/canvas 原生模块）
+      - run: npm run package:all
+      - run: ls -la dist
+      - run: npx vsce publish --oidc --packagePath dist/*.vsix
