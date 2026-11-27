@@ -1,0 +1,12 @@
+src/**
+out/test/**
+**/*.map
+**/*.ts
+tsconfig.json
+scripts/**
+build/**
+dist/**
+.vscode-test/**
+images/hover-*.png
+.gitignore
+*.vsix

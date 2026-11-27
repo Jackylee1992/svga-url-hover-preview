@@ -1,0 +1,80 @@
+{
+  "name": "svga-url-hover-preview",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "jackylee1992",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jackylee1992/svga-url-hover-preview.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Jackylee1992/svga-url-hover-preview/issues"
+  },
+  "homepage": "https://github.com/Jackylee1992/svga-url-hover-preview#readme",
+  "keywords": [
+    "svga",
+    "animation",
+    "preview",
+    "hover",
+    "url"
+  ],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "l10n": "./l10n",
+  "contributes": {
+    "commands": [
+      {
+        "command": "svgaPreview.clearCache",
+        "title": "%command.clearCache%",
+        "category": "SVGA Preview"
+      }
+    ],
+    "configuration": {
+      "title": "SVGA URL Hover Preview",
+      "properties": {
+        "svgaPreview.maxSize": {
+          "type": "number",
+          "default": 180,
+          "minimum": 60,
+          "maximum": 600,
+          "description": "%config.maxSize%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "vscode:prepublish": "npm run compile",
+    "test": "npm run compile && node out/test/runTest.js",
+    "package": "vsce package",
+    "package:all": "node scripts/package-all.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "protobufjs": "^8.8.1",
+    "upng-js": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^7.0.2"
+  }
+}
