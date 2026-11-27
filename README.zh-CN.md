@@ -1,4 +1,4 @@
-# SVGA 链接悬停预览
+# SVGA 动画预览
 
 [English](https://github.com/Jackylee1992/svga-url-hover-preview/blob/main/README.md) | **简体中文**
 

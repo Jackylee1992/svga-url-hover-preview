@@ -1,5 +1,5 @@
 {
-    "displayName": "SVGA 链接悬停预览",
+    "displayName": "SVGA 动画预览",
     "description": "鼠标悬停在代码中的在线 .svga 链接或本地 .svga 路径上即可查看动画预览，也支持在 VS Code 中直接打开 .svga 文件预览。",
     "command.clearCache": "清除 SVGA 预览缓存",
     "customEditor.svgaPreview": "SVGA 预览",

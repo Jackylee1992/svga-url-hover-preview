@@ -1,5 +1,5 @@
 {
-    "displayName": "SVGA URL Hover Preview",
+    "displayName": "SVGA Preview",
     "description": "Hover over online .svga URLs or local .svga file paths to see an animated preview, or open .svga files directly in VS Code.",
     "command.clearCache": "Clear SVGA Preview Cache",
     "customEditor.svgaPreview": "SVGA Preview",
