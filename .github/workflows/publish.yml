@@ -23,4 +23,4 @@ jobs:
       # 为 9 个平台各打一个包（每个包只含对应平台的 @napi-rs/canvas 原生模块）
       - run: npm run package:all
       - run: ls -la dist
-      - run: npx vsce publish --oidc --packagePath dist/*.vsix
+      - run: npx vsce publish --oidc --skip-duplicate --packagePath dist/*.vsix
