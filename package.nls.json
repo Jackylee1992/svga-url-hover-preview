@@ -1,6 +1,7 @@
 {
     "displayName": "SVGA URL Hover Preview",
-    "description": "Hover over an online .svga URL in any file to see an animated preview, with local caching.",
+    "description": "Hover over online .svga URLs or local .svga file paths to see an animated preview, or open .svga files directly in VS Code.",
     "command.clearCache": "Clear SVGA Preview Cache",
+    "customEditor.svgaPreview": "SVGA Preview",
     "config.maxSize": "Maximum height (px) of the hover preview image. Width is limited to 1.6× this value. VS Code hovers are about 250px tall, so larger values need scrolling."
 }

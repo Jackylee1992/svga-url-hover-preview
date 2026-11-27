@@ -10,7 +10,7 @@ export interface Preview { pngPath: string; meta: SvgaMeta }
 /** 渲染逻辑变化时 +1，让旧预览图失效（原始 .svga 不受影响） */
 const RENDER_VERSION = 4;
 const DOWNLOAD_TIMEOUT_MS = 20_000;
-const MAX_DOWNLOAD_BYTES = 30 * 1024 * 1024;
+const MAX_FILE_BYTES = 30 * 1024 * 1024;
 /** 渲染子进程空闲多久后退出，把渲染占用的内存全部还给系统 */
 const RENDERER_IDLE_MS = 30_000;
 /** 单次渲染超时，防止异常文件卡死子进程 */
@@ -18,10 +18,10 @@ const RENDER_TIMEOUT_MS = 30_000;
 
 /**
  * 两级缓存，目录结构：
- *   <hash>.svga              原始文件，按 URL 缓存，只下载一次
+ *   <hash>.svga              原始文件，按 URL 缓存，只下载一次（本地文件不复制进缓存目录）
  *   <hash>@<size>.r<N>.png   渲染好的预览图（APNG）
  *   <hash>@<size>.r<N>.json  元信息
- * 内存里只保存进行中的请求（同一 URL 的并发请求合并），完成后即释放；SVGA 数据不常驻。
+ * 内存里只保存进行中的请求（同一 URL 或同一版本本地文件的并发请求合并），完成后即释放；SVGA 数据不常驻。
  */
 export class SvgaPreviewCache {
     private readonly pending = new Map<string, Promise<Preview>>();
@@ -31,11 +31,35 @@ export class SvgaPreviewCache {
         this.renderer = new Renderer(workerScript, idleMs);
     }
 
+    get cacheDir(): string {
+        return this.dir;
+    }
+
     get(url: string, maxSize: number): Promise<Preview> {
         const key = `${url}|${maxSize}`;
         let task = this.pending.get(key);
         if (!task) {
             task = this.load(url, maxSize).finally(() => this.pending.delete(key));
+            this.pending.set(key, task);
+        }
+        return task;
+    }
+
+    /** 预览本地 .svga 文件：不复制到缓存目录，按 路径 + mtime + size 缓存渲染结果 */
+    getLocal(filePath: string, maxSize: number): Promise<Preview> {
+        const resolved = path.resolve(filePath);
+        const stat = fs.statSync(resolved, { bigint: true });
+        if (!stat.isFile()) {
+            return Promise.reject(new Error('not a regular file'));
+        }
+        if (stat.size > BigInt(MAX_FILE_BYTES)) {
+            return Promise.reject(new Error(`file larger than ${MAX_FILE_BYTES / 1024 / 1024} MB`));
+        }
+        const stamp = `local:${resolved}|${stat.mtimeNs}|${stat.size}`;
+        const key = `${stamp}|${maxSize}`;
+        let task = this.pending.get(key);
+        if (!task) {
+            task = this.loadLocal(resolved, stamp, maxSize).finally(() => this.pending.delete(key));
             this.pending.set(key, task);
         }
         return task;
@@ -78,9 +102,29 @@ export class SvgaPreviewCache {
             await download(url, svgaPath);
         }
         const meta = await this.renderer.render(svgaPath, pngPath, maxSize);
-        fs.writeFileSync(metaPath, JSON.stringify(meta));
+        writeFileAtomic(metaPath, JSON.stringify(meta));
         return { pngPath, meta };
     }
+
+    private async loadLocal(svgaPath: string, stamp: string, maxSize: number): Promise<Preview> {
+        const hash = crypto.createHash('sha1').update(stamp).digest('hex');
+        const base = path.join(this.dir, `${hash}@${maxSize}.r${RENDER_VERSION}`);
+        const pngPath = `${base}.png`;
+        const metaPath = `${base}.json`;
+        if (fs.existsSync(pngPath) && fs.existsSync(metaPath)) {
+            return { pngPath, meta: JSON.parse(fs.readFileSync(metaPath, 'utf8')) };
+        }
+        fs.mkdirSync(this.dir, { recursive: true });
+        const meta = await this.renderer.render(svgaPath, pngPath, maxSize);
+        writeFileAtomic(metaPath, JSON.stringify(meta));
+        return { pngPath, meta };
+    }
+}
+
+function writeFileAtomic(dest: string, data: string | Uint8Array): void {
+    const tmp = `${dest}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, data);
+    fs.renameSync(tmp, dest);
 }
 
 async function download(url: string, dest: string): Promise<void> {
@@ -88,8 +132,8 @@ async function download(url: string, dest: string): Promise<void> {
     if (!res.ok || !res.body) {
         throw new Error(`HTTP ${res.status}`);
     }
-    const tooLarge = () => new Error(`file larger than ${MAX_DOWNLOAD_BYTES / 1024 / 1024} MB`);
-    if (Number(res.headers.get('content-length') ?? 0) > MAX_DOWNLOAD_BYTES) {
+    const tooLarge = () => new Error(`file larger than ${MAX_FILE_BYTES / 1024 / 1024} MB`);
+    if (Number(res.headers.get('content-length') ?? 0) > MAX_FILE_BYTES) {
         throw tooLarge();
     }
     // 边读边计数，超限立即中断，不会先把整个响应读进内存
@@ -97,14 +141,12 @@ async function download(url: string, dest: string): Promise<void> {
     let total = 0;
     for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
         total += chunk.byteLength;
-        if (total > MAX_DOWNLOAD_BYTES) {
+        if (total > MAX_FILE_BYTES) {
             throw tooLarge();
         }
         chunks.push(chunk);
     }
-    const tmp = `${dest}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, Buffer.concat(chunks));
-    fs.renameSync(tmp, dest);
+    writeFileAtomic(dest, Buffer.concat(chunks));
 }
 
 interface Waiter { resolve: (m: SvgaMeta) => void; reject: (e: Error) => void; timer: NodeJS.Timeout }

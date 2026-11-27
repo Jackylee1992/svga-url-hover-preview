@@ -1,5 +1,15 @@
 {
     "SVGA preview cache cleared ({0})": "SVGA 预览缓存已清除（{0}）",
     "SVGA preview failed: {0}": "SVGA 预览失败：{0}",
-    "{0}×{1} · {2} frames · {3} fps · {4}s · {5} · v{6}": "{0}×{1} · {2} 帧 · {3} fps · {4}s · {5} · v{6}"
+    "{0}×{1} · {2} frames · {3} fps · {4}s · {5} · v{6}": "{0}×{1} · {2} 帧 · {3} fps · {4}s · {5} · v{6}",
+    "Loading SVGA preview…": "正在加载 SVGA 预览…",
+    "Only local files are supported": "仅支持预览本地文件",
+    "Canvas": "画布尺寸",
+    "Frames": "帧数",
+    "FPS": "帧率",
+    "Duration": "时长",
+    "File Size": "文件大小",
+    "Version": "版本",
+    "Sprites": "图层数",
+    "Images": "位图数"
 }

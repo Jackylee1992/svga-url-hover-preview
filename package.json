@@ -2,7 +2,7 @@
   "name": "svga-url-hover-preview",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "jackylee1992",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -19,7 +19,9 @@
     "animation",
     "preview",
     "hover",
-    "url"
+    "url",
+    "local",
+    "viewer"
   ],
   "engines": {
     "vscode": "^1.90.0"
@@ -43,6 +45,18 @@
         "command": "svgaPreview.clearCache",
         "title": "%command.clearCache%",
         "category": "SVGA Preview"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "svgaPreview.viewer",
+        "displayName": "%customEditor.svgaPreview%",
+        "selector": [
+          {
+            "filenamePattern": "*.svga"
+          }
+        ],
+        "priority": "option"
       }
     ],
     "configuration": {

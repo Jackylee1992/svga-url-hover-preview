@@ -14,24 +14,35 @@ const ZH_PACK = 'MS-CEINTL.vscode-language-pack-zh-hans';
  * 语言包的登记文件写在 user-data-dir 里，所以中文用固定的 user-data-dir + 独立扩展目录（都在仓库的 .vscode-test 下）。
  */
 function launchArgsFor(locale: string): { args: string[]; cleanup: () => void } {
+    const workspaceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'svga-preview-ws-'));
     if (locale === 'en') {
         const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'svga-preview-test-'));
         return {
-            args: ['--disable-extensions', '--user-data-dir', userDataDir],
-            cleanup: () => fs.rmSync(userDataDir, { recursive: true, force: true }),
+            args: [workspaceDir, '--disable-extensions', '--user-data-dir', userDataDir],
+            cleanup: () => {
+                fs.rmSync(userDataDir, { recursive: true, force: true });
+                fs.rmSync(workspaceDir, { recursive: true, force: true });
+            },
         };
     }
-    // 注意：语言包刚装好后的第一次启动 VS Code 仍是英文，suite 会因语言不符报错，再跑一次即可
+    // 注意：语言包刚装好后的第一次启动 VS Code 仍是英文，suite 会因语言不符报错，再跑一次即可；
+    // macOS 上 Unix socket 路径不能超过 103 字节，仓库路径过深时把 user-data-dir 放到 os.tmpdir()
     const root = path.resolve(__dirname, '../../.vscode-test');
     const extDir = path.join(root, `extensions-${locale}`);
-    const userDataDir = path.join(root, `user-data-${locale}`);
+    const localUserDataDir = path.join(root, `user-data-${locale}`);
+    const userDataDir = path.join(localUserDataDir, '1.14-main.sock').length < 100
+        ? localUserDataDir
+        : path.join(os.tmpdir(), `svga-ud-${locale}`);
     if (!fs.existsSync(path.join(userDataDir, 'languagepacks.json'))) {
         execFileSync(VSCODE_CLI, ['--extensions-dir', extDir, '--user-data-dir', userDataDir,
             '--install-extension', ZH_PACK], { stdio: 'inherit' });
     }
     // 每次从空缓存开始
     fs.rmSync(path.join(userDataDir, 'User', 'globalStorage'), { recursive: true, force: true });
-    return { args: ['--extensions-dir', extDir, '--user-data-dir', userDataDir], cleanup: () => {} };
+    return {
+        args: [workspaceDir, '--extensions-dir', extDir, '--user-data-dir', userDataDir],
+        cleanup: () => fs.rmSync(workspaceDir, { recursive: true, force: true }),
+    };
 }
 
 async function runOnce(locale: string) {

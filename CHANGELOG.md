@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Hover preview for local `.svga` paths in code: absolute paths, paths relative to the current file (`./`, `../`), workspace-relative paths, and `file://` URLs. Missing local paths stay silent.
+- Built-in readonly `.svga` file viewer (`Open With… → SVGA Preview`, registered with `"priority": "option"` to coexist cleanly with other SVGA viewers), showing the animated preview and detailed metadata, with automatic refresh when the file changes on disk.
+- Local `.svga` files are read in place (never copied into the cache directory), and rendered previews are keyed by file path, modification time (`mtime`), and file size.
+- Updated English and Simplified Chinese localizations.
+
 ## 0.1.0
 
 - Initial release.
